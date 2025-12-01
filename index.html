@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Estudio de validación – Bienestar y estilos de vida</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent-mint: #22c5a8;
+      --accent-mint-soft: #e0f9f4;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #e0ecff;
+      --muted: #6b7280;
+      --text: #111827;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, #22c5a814, transparent 55%),
+        radial-gradient(circle at bottom right, #2563eb14, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .header {
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: #ffffffcc;
+      border: 1px solid #d1d5db;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: var(--accent-mint);
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin: 0.1rem 0 0.4rem;
+      letter-spacing: 0.02em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 1.4rem;
+      border: 1px solid var(--border);
+      box-shadow:
+        0 18px 45px rgba(148,163,184,0.35);
+      padding: 1.5rem 1.7rem 1.9rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .card {
+        padding: 1.2rem 1.1rem 1.6rem;
+      }
+    }
+
+    .steps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .steps-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .steps-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .steps-dots {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .steps-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      border: 1px solid #d1d5db;
+    }
+
+    .steps-dot.active {
+      background: var(--accent-mint);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 4px #22c5a820;
+    }
+
+    form { margin: 0; }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.1rem 1.1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      background: #f9fafb;
+    }
+
+    legend {
+      padding: 0 0.4rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .section-pill {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      color: var(--muted);
+      white-space: nowrap;
+      background: #ffffff;
+    }
+
+    .help-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      line-height: 1.6;
+    }
+
+    .question {
+      margin: 0.7rem 0 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .question:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .q-label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: #111827;
+    }
+
+    .required { color: var(--danger); margin-left: 0.2rem; }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .options label {
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      background: #ffffff;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.5rem 0.9rem;
+      color: #111827;
+      font-size: 0.9rem;
+      min-width: 150px;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue-soft);
+    }
+
+    input[type="radio"] {
+      accent-color: var(--accent-mint);
+    }
+
+    .help-box {
+      display: none;
+      border-radius: 0.9rem;
+      padding: 0.8rem 0.9rem;
+      margin-top: 0.7rem;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .help-box strong {
+      font-weight: 600;
+    }
+
+    .reinforce {
+      margin-top: 0.6rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.9rem;
+      background: var(--accent-mint-soft);
+      border: 1px solid #99f6e4;
+      font-size: 0.85rem;
+      color: #065f46;
+      line-height: 1.5;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 0.6rem 1.3rem;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: var(--muted);
+    }
+
+    .btn-secondary:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-mint), var(--accent-blue));
+      color: #f9fafb;
+      box-shadow:
+        0 10px 24px rgba(37,99,235,0.25);
+      border: none;
+      font-weight: 500;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-0.5px);
+      box-shadow:
+        0 12px 30px rgba(37,99,235,0.35);
+    }
+
+    .btn-icon { font-size: 1.1rem; }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-text.ok { color: var(--accent-mint); }
+    .status-text.error { color: var(--danger); }
+
+    .thankyou {
+      display: none;
+      text-align: center;
+      padding: 2.2rem 1.2rem;
+    }
+
+    .thankyou h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+      color: #0f172a;
+    }
+
+    .thankyou p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0.2rem auto;
+      line-height: 1.7;
+    }
+
+    /* Modal de seguridad */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,23,42,0.30);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 1.3rem 1.4rem;
+      border: 1px solid #fecaca;
+      box-shadow: 0 20px 60px rgba(15,23,42,0.35);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #7f1d1d;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-text {
+      font-size: 0.9rem;
+      color: #7f1d1d;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .btn-ghost:hover {
+      background: #fef2f2;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Estudio de validación · Cuestionarios Gnossy
+      </div>
+      <h1>Bienestar corporal, emocional y estilos de vida</h1>
+      <p class="subtitle">
+        Este estudio recoge información sobre cómo se relacionan tu cuerpo, tus emociones y tus hábitos
+        cotidianos. Tus respuestas son anónimas y se utilizarán únicamente con fines académicos.
+      </p>
+    </header>
+
+    <main class="card">
+      <!-- MODAL SEGURIDAD -->
+      <div class="modal-backdrop" id="safetyModal">
+        <div class="modal-box">
+          <div class="modal-title">Gracias por compartir cómo te sientes</div>
+          <div class="modal-text">
+            <p>
+              Lo que has marcado indica un nivel de malestar que merece atención.
+              No tienes que llevarlo solo/a.
+            </p>
+            <p>
+              En España puedes llamar al <strong>024</strong>, una línea gratuita y confidencial de apoyo
+              emocional y prevención del suicidio, disponible las 24 horas.
+            </p>
+            <p>
+              También puedes contactar con tu centro de salud o un profesional de la psicología o la psiquiatría.
+            </p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="safetyClose">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-header">
+        <div class="steps-title">Progreso del cuestionario</div>
+        <div class="steps-indicator">
+          <span id="stepLabel">Paso 1 de 12</span>
+          <div class="steps-dots">
+            <span class="steps-dot active" data-step-dot="0"></span>
+            <span class="steps-dot" data-step-dot="1"></span>
+            <span class="steps-dot" data-step-dot="2"></span>
+            <span class="steps-dot" data-step-dot="3"></span>
+            <span class="steps-dot" data-step-dot="4"></span>
+            <span class="steps-dot" data-step-dot="5"></span>
+            <span class="steps-dot" data-step-dot="6"></span>
+            <span class="steps-dot" data-step-dot="7"></span>
+            <span class="steps-dot" data-step-dot="8"></span>
+            <span class="steps-dot" data-step-dot="9"></span>
+            <span class="steps-dot" data-step-dot="10"></span>
+            <span class="steps-dot" data-step-dot="11"></span>
+          </div>
+        </div>
+      </div>
+
+      <form id="cseForm">
+        <!-- UID oculto para URL param -->
+        <input type="hidden" name="uid_param" id="uidField" />
+
+        <!-- STEP 0: CONSENTIMIENTO -->
+        <section class="step active" data-step="0">
+          <fieldset>
+            <legend>Consentimiento</legend>
+            <div class="section-header">
+              <div class="section-title">Consentimiento informado</div>
+              <div class="section-pill">Obligatorio</div>
+            </div>
+            <p class="help-text">
+              Este estudio valida varios cuestionarios sobre bienestar emocional, sueño, actividad física,
+              alimentación y estilo de vida. Tu participación es voluntaria, anónima y puedes abandonarla
+              en cualquier momento sin consecuencias.
+            </p>
+            <div class="question">
+              <label class="q-label">
+                ¿Aceptas participar en el estudio?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="consent" value="si" required /> Sí, acepto participar</label>
+                <label><input type="radio" name="consent" value="no" /> No deseo participar</label>
+              </div>
+              <p class="help-text">
+                Si seleccionas “No deseo participar”, por favor no continúes con el cuestionario.
+              </p>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 1: DATOS GENERALES -->
+        <section class="step" data-step="1">
+          <fieldset>
+            <legend>Datos generales</legend>
+            <div class="section-header">
+              <div class="section-title">Información básica</div>
+              <div class="section-pill">Aproximadamente 1 minuto</div>
+            </div>
+
+            <div class="question">
+              <label class="q-label" for="uid">
+                Código personal anónimo (UID)<span class="required">*</span>
+              </label>
+              <input id="uid" name="uid" type="text" maxlength="20"
+                     placeholder="Ejemplo: IM2024A" required />
+              <p class="help-text">
+                Crea un código que solo tú conozcas (por ejemplo iniciales + año + número).
+                Úsalo siempre igual si vuelves a rellenar el cuestionario.
+              </p>
+            </div>
+
+            <div class="question">
+              <label class="q-label" for="edad">
+                Edad<span class="required">*</span>
+              </label>
+              <input id="edad" name="edad" type="number" min="16" max="120" required />
+            </div>
+
+            <div class="question">
+              <label class="q-label">Género<span class="required">*</span></label>
+              <div class="options">
+                <label><input type="radio" name="genero" value="Hombre" required /> Hombre</label>
+                <label><input type="radio" name="genero" value="Mujer" /> Mujer</label>
+                <label><input type="radio" name="genero" value="No binario" /> No binario</label>
+                <label><input type="radio" name="genero" value="Prefiero no decirlo" /> Prefiero no decirlo</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label" for="pais">País de residencia</label>
+              <input id="pais" name="pais" type="text" />
+            </div>
+
+            <div class="question">
+              <label class="q-label">Nivel de estudios<span class="required">*</span></label>
+              <div class="options">
+                <label><input type="radio" name="estudios" value="Sin estudios" required /> Sin estudios</label>
+                <label><input type="radio" name="estudios" value="Primaria" /> Primaria</label>
+                <label><input type="radio" name="estudios" value="Secundaria" /> Secundaria / Bachillerato</label>
+                <label><input type="radio" name="estudios" value="FP" /> Formación Profesional</label>
+                <label><input type="radio" name="estudios" value="Universidad" /> Universidad</label>
+                <label><input type="radio" name="estudios" value="Postgrado" /> Máster / Doctorado</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">Situación profesional actual<span class="required">*</span></label>
+              <div class="options">
+                <label><input type="radio" name="profesion" value="Estudiante" required /> Estudiante</label>
+                <label><input type="radio" name="profesion" value="Trabajo por cuenta ajena" /> Trabajo por cuenta ajena</label>
+                <label><input type="radio" name="profesion" value="Autonomo" /> Autónomo/a</label>
+                <label><input type="radio" name="profesion" value="Desempleado" /> Desempleado/a</label>
+                <label><input type="radio" name="profesion" value="Otro" /> Otro</label>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 2: CSE-12 -->
+        <section class="step" data-step="2">
+          <fieldset>
+            <legend>Cuerpo y emoción</legend>
+            <div class="section-header">
+              <div class="section-title">CSE-12 · Última semana</div>
+              <div class="section-pill">12 ítems</div>
+            </div>
+            <p class="help-text">
+              El CSE-12 evalúa cómo han interactuado tu cuerpo y tus emociones durante la
+              <strong>última semana</strong>.
+              0 = Nunca · 1 = A veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- Ítems CSE-12 -->
+            <div class="question">
+              <label class="q-label">
+                1. He sentido mi cuerpo más tenso, rígido o contraído de lo habitual.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse1" value="0" required /> 0</label>
+                <label><input type="radio" name="cse1" value="1" /> 1</label>
+                <label><input type="radio" name="cse1" value="2" /> 2</label>
+                <label><input type="radio" name="cse1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. He notado mi energía corporal baja, apagada o inestable.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse2" value="0" required /> 0</label>
+                <label><input type="radio" name="cse2" value="1" /> 1</label>
+                <label><input type="radio" name="cse2" value="2" /> 2</label>
+                <label><input type="radio" name="cse2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. Mi respiración, digestión o ritmo corporal se han alterado en momentos de tensión.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse3" value="0" required /> 0</label>
+                <label><input type="radio" name="cse3" value="1" /> 1</label>
+                <label><input type="radio" name="cse3" value="2" /> 2</label>
+                <label><input type="radio" name="cse3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. Me ha costado desconectar el cuerpo o la mente al final del día.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse4" value="0" required /> 0</label>
+                <label><input type="radio" name="cse4" value="1" /> 1</label>
+                <label><input type="radio" name="cse4" value="2" /> 2</label>
+                <label><input type="radio" name="cse4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. He notado un exceso de ruido interno (pensamientos, tensión o inquietud).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse5" value="0" required /> 0</label>
+                <label><input type="radio" name="cse5" value="1" /> 1</label>
+                <label><input type="radio" name="cse5" value="2" /> 2</label>
+                <label><input type="radio" name="cse5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. He sentido mi cuerpo en alerta o reaccionando más rápido de lo normal.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse6" value="0" required /> 0</label>
+                <label><input type="radio" name="cse6" value="1" /> 1</label>
+                <label><input type="radio" name="cse6" value="2" /> 2</label>
+                <label><input type="radio" name="cse6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. Mi atención ha estado dispersa o desconectada del momento presente.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse7" value="0" required /> 0</label>
+                <label><input type="radio" name="cse7" value="1" /> 1</label>
+                <label><input type="radio" name="cse7" value="2" /> 2</label>
+                <label><input type="radio" name="cse7" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. He realizado tareas con poca presencia corporal o en modo automático.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse8" value="0" required /> 0</label>
+                <label><input type="radio" name="cse8" value="1" /> 1</label>
+                <label><input type="radio" name="cse8" value="2" /> 2</label>
+                <label><input type="radio" name="cse8" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                9. Me ha costado conectar o resonar con otras personas como suelo hacerlo.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse9" value="0" required /> 0</label>
+                <label><input type="radio" name="cse9" value="1" /> 1</label>
+                <label><input type="radio" name="cse9" value="2" /> 2</label>
+                <label><input type="radio" name="cse9" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                10. He sentido un peso emocional en el cuerpo (tristeza, vacío, bajón).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse10" value="0" required /> 0</label>
+                <label><input type="radio" name="cse10" value="1" /> 1</label>
+                <label><input type="radio" name="cse10" value="2" /> 2</label>
+                <label><input type="radio" name="cse10" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                11. Me ha resultado difícil tratarme con suavidad o amabilidad.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse11" value="0" required /> 0</label>
+                <label><input type="radio" name="cse11" value="1" /> 1</label>
+                <label><input type="radio" name="cse11" value="2" /> 2</label>
+                <label><input type="radio" name="cse11" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                12. Mi motivación o dirección emocional han estado apagadas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse12" value="0" required /> 0</label>
+                <label><input type="radio" name="cse12" value="1" /> 1</label>
+                <label><input type="radio" name="cse12" value="2" /> 2</label>
+                <label><input type="radio" name="cse12" value="3" /> 3</label>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 3: ÍTEM SEGURIDAD -->
+        <section class="step" data-step="3">
+          <fieldset>
+            <legend>Seguridad emocional</legend>
+            <div class="section-header">
+              <div class="section-title">Pregunta confidencial</div>
+              <div class="section-pill">Respuesta sensible</div>
+            </div>
+            <p class="help-text">
+              Esta pregunta nos ayuda a detectar momentos de malestar emocional intenso en la
+              <strong>última semana</strong>. Si te sientes identificado/a, puede ser importante pedir ayuda
+              o compartirlo con alguien de confianza.
+            </p>
+            <div class="question">
+              <label class="q-label">
+                En algún momento de esta semana he sentido ganas de desaparecer o desconectar de todo.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cse_s1" value="0" required /> 0 = Nunca</label>
+                <label><input type="radio" name="cse_s1" value="1" /> 1 = A veces</label>
+                <label><input type="radio" name="cse_s1" value="2" /> 2 = A menudo</label>
+                <label><input type="radio" name="cse_s1" value="3" /> 3 = Casi siempre</label>
+              </div>
+            </div>
+
+            <div id="helpBox" class="help-box">
+              <strong>Si estás pasándolo mal, no tienes por qué llevarlo solo/a.</strong>
+              En España puedes llamar al <strong>024</strong>, una línea gratuita y confidencial de apoyo
+              para el malestar emocional intenso y la conducta suicida, disponible 24 horas. También puedes
+              acudir a tu centro de salud o a un profesional de la psicología o la psiquiatría para recibir ayuda.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 4: GHQ-12 -->
+        <section class="step" data-step="4">
+          <fieldset>
+            <legend>Bienestar psicológico general</legend>
+            <div class="section-header">
+              <div class="section-title">GHQ-12 · Últimas semanas</div>
+              <div class="section-pill">12 ítems</div>
+            </div>
+            <p class="help-text">
+              El GHQ-12 es un cuestionario sobre bienestar psicológico general en las
+              <strong>últimas semanas</strong>. Marca la opción que mejor describa cómo te has sentido.
+            </p>
+            <p class="help-text">
+              Opciones de respuesta: Menos que de costumbre · Igual que de costumbre · Más que de costumbre · Mucho más que de costumbre.
+              (La puntuación se tratará posteriormente según el formato estándar del GHQ).
+            </p>
+
+            <!-- 12 ítems GHQ (adaptados, pero estándar) -->
+            <div class="question">
+              <label class="q-label">
+                1. ¿Te has sentido capaz de concentrarte en lo que haces?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq1" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq1" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq1" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq1" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. ¿Has perdido mucho sueño por preocupaciones?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq2" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq2" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq2" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq2" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. ¿Te has sentido útil en tu día a día?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq3" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq3" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq3" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq3" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. ¿Has sentido que manejabas bien los problemas?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq4" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq4" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq4" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq4" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. ¿Te has sentido capaz de tomar decisiones?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq5" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq5" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq5" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq5" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. ¿Te has sentido constantemente agobiado/a o bajo presión?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq6" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq6" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq6" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq6" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. ¿Has sentido que no podías superar tus dificultades?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq7" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq7" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq7" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq7" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. ¿Te has sentido feliz, pese a todo?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq8" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq8" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq8" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq8" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                9. ¿Has sentido que disfrutas normalmente tus actividades diarias?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq9" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq9" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq9" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq9" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                10. ¿Has sentido que eres capaz de hacer las cosas tan bien como siempre?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq10" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq10" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq10" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq10" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                11. ¿Has notado que pierdes confianza en ti mismo/a?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq11" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq11" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq11" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq11" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                12. ¿Has pensado que no vales gran cosa como persona?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ghq12" value="0" required /> Menos que de costumbre</label>
+                <label><input type="radio" name="ghq12" value="1" /> Igual que de costumbre</label>
+                <label><input type="radio" name="ghq12" value="2" /> Más que de costumbre</label>
+                <label><input type="radio" name="ghq12" value="3" /> Mucho más que de costumbre</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              💡 <strong>Vas muy bien.</strong> Con esta pantalla habrás completado la parte central
+              sobre bienestar emocional. Tus respuestas están aportando información muy valiosa.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 5: CSD-8 + PSQI -->
+        <section class="step" data-step="5">
+          <fieldset>
+            <legend>Sueño</legend>
+            <div class="section-header">
+              <div class="section-title">CSD-8 · Sueño y desconexión</div>
+              <div class="section-pill">Último mes · 8 ítems</div>
+            </div>
+            <p class="help-text">
+              El CSD-8 evalúa la calidad de tu sueño, la facilidad para desconectar y la regularidad del
+              descanso durante el <strong>último mes</strong>.
+              0 = Nunca · 1 = Pocas veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- CSD-8 -->
+            <div class="question">
+              <label class="q-label">
+                1. He tardado más de 30 minutos en dormirme.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd1" value="0" required /> 0</label>
+                <label><input type="radio" name="csd1" value="1" /> 1</label>
+                <label><input type="radio" name="csd1" value="2" /> 2</label>
+                <label><input type="radio" name="csd1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. Al acostarme, mi mente seguía activa o con pensamientos continuos.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd2" value="0" required /> 0</label>
+                <label><input type="radio" name="csd2" value="1" /> 1</label>
+                <label><input type="radio" name="csd2" value="2" /> 2</label>
+                <label><input type="radio" name="csd2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. Me he despertado varias veces durante la noche.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd3" value="0" required /> 0</label>
+                <label><input type="radio" name="csd3" value="1" /> 1</label>
+                <label><input type="radio" name="csd3" value="2" /> 2</label>
+                <label><input type="radio" name="csd3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. Me he levantado con sensación de no haber descansado bien.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd4" value="0" required /> 0</label>
+                <label><input type="radio" name="csd4" value="1" /> 1</label>
+                <label><input type="radio" name="csd4" value="2" /> 2</label>
+                <label><input type="radio" name="csd4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. Mis noches han sido, en general, de buena calidad y reparadoras.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd5" value="0" required /> 0</label>
+                <label><input type="radio" name="csd5" value="1" /> 1</label>
+                <label><input type="radio" name="csd5" value="2" /> 2</label>
+                <label><input type="radio" name="csd5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. Durante el día he sentido somnolencia o dificultad para concentrarme.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd6" value="0" required /> 0</label>
+                <label><input type="radio" name="csd6" value="1" /> 1</label>
+                <label><input type="radio" name="csd6" value="2" /> 2</label>
+                <label><input type="radio" name="csd6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. He mantenido horarios estables para acostarme y levantarme.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd7" value="0" required /> 0</label>
+                <label><input type="radio" name="csd7" value="1" /> 1</label>
+                <label><input type="radio" name="csd7" value="2" /> 2</label>
+                <label><input type="radio" name="csd7" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. He sentido que mi cuerpo reconoce bien cuándo es momento de descansar.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="csd8" value="0" required /> 0</label>
+                <label><input type="radio" name="csd8" value="1" /> 1</label>
+                <label><input type="radio" name="csd8" value="2" /> 2</label>
+                <label><input type="radio" name="csd8" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              A continuación, algunas preguntas adicionales sobre tu sueño (referencia externa tipo Pittsburgh).
+            </p>
+
+            <!-- PSQI-REF -->
+            <div class="question">
+              <label class="q-label">
+                En promedio, ¿cuántas horas duermes por noche?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="psqi1" value="0" required /> Menos de 5 horas</label>
+                <label><input type="radio" name="psqi1" value="1" /> 5–6 horas</label>
+                <label><input type="radio" name="psqi1" value="2" /> 6–7 horas</label>
+                <label><input type="radio" name="psqi1" value="3" /> Más de 7 horas</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántas veces por semana tardas más de 30 minutos en quedarte dormido/a?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="psqi2" value="0" required /> Nunca</label>
+                <label><input type="radio" name="psqi2" value="1" /> 1–2 veces/semana</label>
+                <label><input type="radio" name="psqi2" value="2" /> 3–4 veces/semana</label>
+                <label><input type="radio" name="psqi2" value="3" /> 5 o más veces/semana</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántas veces por semana te despiertas antes de lo previsto?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="psqi3" value="0" required /> Nunca</label>
+                <label><input type="radio" name="psqi3" value="1" /> 1–2 veces/semana</label>
+                <label><input type="radio" name="psqi3" value="2" /> 3–4 veces/semana</label>
+                <label><input type="radio" name="psqi3" value="3" /> 5 o más veces/semana</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🌙 <strong>Gracias por llegar hasta aquí.</strong> El descanso es una pieza clave del bienestar
+              y tus respuestas ayudarán a entender mejor cómo se relaciona con el resto de hábitos.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 6: CBM-8 + IPAQ -->
+        <section class="step" data-step="6">
+          <fieldset>
+            <legend>Movimiento</legend>
+            <div class="section-header">
+              <div class="section-title">CBM-8 · Balance motor</div>
+              <div class="section-pill">Último mes · 8 ítems</div>
+            </div>
+            <p class="help-text">
+              El CBM-8 evalúa tu relación con el movimiento, la energía corporal y el equilibrio entre
+              actividad y descanso durante el <strong>último mes</strong>.
+              0 = Nunca · 1 = Pocas veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- CBM-8 -->
+            <div class="question">
+              <label class="q-label">
+                1. He sentido que mi cuerpo tenía suficiente energía para empezar el día.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm1" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm1" value="1" /> 1</label>
+                <label><input type="radio" name="cbm1" value="2" /> 2</label>
+                <label><input type="radio" name="cbm1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. Al moverme (caminar, estirar, subir escaleras) he notado el cuerpo cómodo o ligero.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm2" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm2" value="1" /> 1</label>
+                <label><input type="radio" name="cbm2" value="2" /> 2</label>
+                <label><input type="radio" name="cbm2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. He realizado alguna actividad física intencional (caminar, entrenar, bailar, estirar).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm3" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm3" value="1" /> 1</label>
+                <label><input type="radio" name="cbm3" value="2" /> 2</label>
+                <label><input type="radio" name="cbm3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. Durante el día he hecho pequeñas pausas para moverme o cambiar de postura.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm4" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm4" value="1" /> 1</label>
+                <label><input type="radio" name="cbm4" value="2" /> 2</label>
+                <label><input type="radio" name="cbm4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. He pasado muchas horas seguidas sentado/a sin compensarlo con algo de movimiento.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm5" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm5" value="1" /> 1</label>
+                <label><input type="radio" name="cbm5" value="2" /> 2</label>
+                <label><input type="radio" name="cbm5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. Después de un día exigente, mi cuerpo ha recuperado bien.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm6" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm6" value="1" /> 1</label>
+                <label><input type="radio" name="cbm6" value="2" /> 2</label>
+                <label><input type="radio" name="cbm6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. Moverme me ha ayudado a reducir tensión o aclarar la mente.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm7" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm7" value="1" /> 1</label>
+                <label><input type="radio" name="cbm7" value="2" /> 2</label>
+                <label><input type="radio" name="cbm7" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. He identificado cuándo mi cuerpo necesitaba moverse o descansar.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cbm8" value="0" required /> 0</label>
+                <label><input type="radio" name="cbm8" value="1" /> 1</label>
+                <label><input type="radio" name="cbm8" value="2" /> 2</label>
+                <label><input type="radio" name="cbm8" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Preguntas adicionales sobre actividad física (referencia externa tipo IPAQ).
+            </p>
+
+            <!-- IPAQ-REF -->
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántos días a la semana realizas al menos 30 minutos de actividad física moderada?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ipaq1" value="0" required /> 0 días</label>
+                <label><input type="radio" name="ipaq1" value="1" /> 1–2 días</label>
+                <label><input type="radio" name="ipaq1" value="2" /> 3–4 días</label>
+                <label><input type="radio" name="ipaq1" value="3" /> 5 o más días</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                En un día típico, ¿cuánto tiempo pasas sentado/a?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ipaq2" value="0" required /> Menos de 3 horas</label>
+                <label><input type="radio" name="ipaq2" value="1" /> 3–6 horas</label>
+                <label><input type="radio" name="ipaq2" value="2" /> 6–9 horas</label>
+                <label><input type="radio" name="ipaq2" value="3" /> Más de 9 horas</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántos días a la semana haces actividad intensa (correr, gimnasio, deporte)?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ipaq3" value="0" required /> 0 días</label>
+                <label><input type="radio" name="ipaq3" value="1" /> 1 día</label>
+                <label><input type="radio" name="ipaq3" value="2" /> 2–3 días</label>
+                <label><input type="radio" name="ipaq3" value="3" /> 4 o más días</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              💪 <strong>Buen trabajo.</strong> Ya has completado la parte de sueño y movimiento.
+              Nos ayudas a entender cómo el cuerpo y la energía se relacionan con el estado emocional.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 7: CEA-10 + FFQ -->
+        <section class="step" data-step="7">
+          <fieldset>
+            <legend>Alimentación</legend>
+            <div class="section-header">
+              <div class="section-title">CEA-10 · Estilo alimentario</div>
+              <div class="section-pill">Último mes · 10 ítems</div>
+            </div>
+            <p class="help-text">
+              El CEA-10 recoge patrones generales de alimentación y la relación entre tus comidas
+              y tu bienestar físico durante el <strong>último mes</strong>.
+              0 = Nunca · 1 = Pocas veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- CEA-10 -->
+            <div class="question">
+              <label class="q-label">
+                1. He consumido fruta fresca varias veces por semana.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea1" value="0" required /> 0</label>
+                <label><input type="radio" name="cea1" value="1" /> 1</label>
+                <label><input type="radio" name="cea1" value="2" /> 2</label>
+                <label><input type="radio" name="cea1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. He incluido verduras u hortalizas en mis comidas principales.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea2" value="0" required /> 0</label>
+                <label><input type="radio" name="cea2" value="1" /> 1</label>
+                <label><input type="radio" name="cea2" value="2" /> 2</label>
+                <label><input type="radio" name="cea2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. He usado aceite de oliva u otras grasas saludables de forma habitual.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea3" value="0" required /> 0</label>
+                <label><input type="radio" name="cea3" value="1" /> 1</label>
+                <label><input type="radio" name="cea3" value="2" /> 2</label>
+                <label><input type="radio" name="cea3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. He comido comida rápida, bollería o ultraprocesados con frecuencia.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea4" value="0" required /> 0</label>
+                <label><input type="radio" name="cea4" value="1" /> 1</label>
+                <label><input type="radio" name="cea4" value="2" /> 2</label>
+                <label><input type="radio" name="cea4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. He comido pescado o marisco de forma regular.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea5" value="0" required /> 0</label>
+                <label><input type="radio" name="cea5" value="1" /> 1</label>
+                <label><input type="radio" name="cea5" value="2" /> 2</label>
+                <label><input type="radio" name="cea5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. He consumido legumbres semanalmente.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea6" value="0" required /> 0</label>
+                <label><input type="radio" name="cea6" value="1" /> 1</label>
+                <label><input type="radio" name="cea6" value="2" /> 2</label>
+                <label><input type="radio" name="cea6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. He comido carnes rojas o embutidos con frecuencia.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea7" value="0" required /> 0</label>
+                <label><input type="radio" name="cea7" value="1" /> 1</label>
+                <label><input type="radio" name="cea7" value="2" /> 2</label>
+                <label><input type="radio" name="cea7" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. He bebido suficiente agua durante el día.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea8" value="0" required /> 0</label>
+                <label><input type="radio" name="cea8" value="1" /> 1</label>
+                <label><input type="radio" name="cea8" value="2" /> 2</label>
+                <label><input type="radio" name="cea8" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                9. He tomado refrescos azucarados o bebidas energéticas habitualmente.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea9" value="0" required /> 0</label>
+                <label><input type="radio" name="cea9" value="1" /> 1</label>
+                <label><input type="radio" name="cea9" value="2" /> 2</label>
+                <label><input type="radio" name="cea9" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                10. He tenido digestiones cómodas y sin molestias intensas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cea10" value="0" required /> 0</label>
+                <label><input type="radio" name="cea10" value="1" /> 1</label>
+                <label><input type="radio" name="cea10" value="2" /> 2</label>
+                <label><input type="radio" name="cea10" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Preguntas adicionales sobre tu alimentación (referencia externa tipo FFQ).
+            </p>
+
+            <!-- FFQ-REF -->
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántas raciones de fruta consumes al día, de media?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ffq1" value="0" required /> Ninguna</label>
+                <label><input type="radio" name="ffq1" value="1" /> 1 ración</label>
+                <label><input type="radio" name="ffq1" value="2" /> 2 raciones</label>
+                <label><input type="radio" name="ffq1" value="3" /> 3 o más raciones</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántas veces por semana consumes pescado azul?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ffq2" value="0" required /> Nunca</label>
+                <label><input type="radio" name="ffq2" value="1" /> 1 vez/semana</label>
+                <label><input type="radio" name="ffq2" value="2" /> 2–3 veces/semana</label>
+                <label><input type="radio" name="ffq2" value="3" /> 4 o más veces/semana</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Con qué frecuencia consumes bollería, snacks o comida rápida?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ffq3" value="0" required /> A diario</label>
+                <label><input type="radio" name="ffq3" value="1" /> 3–5 veces/semana</label>
+                <label><input type="radio" name="ffq3" value="2" /> 1–2 veces/semana</label>
+                <label><input type="radio" name="ffq3" value="3" /> Menos de 1 vez/semana</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🥗 <strong>Ya estás más allá de la mitad.</strong> Tus respuestas sobre alimentación
+              son clave para entender el impacto de los hábitos diarios en el bienestar.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 8: CRA-6 + AUDIT -->
+        <section class="step" data-step="8">
+          <fieldset>
+            <legend>Alcohol</legend>
+            <div class="section-header">
+              <div class="section-title">CRA-6 · Relación con el alcohol</div>
+              <div class="section-pill">Último mes · 6 ítems</div>
+            </div>
+            <p class="help-text">
+              El CRA-6 evalúa tu patrón de consumo de alcohol durante el <strong>último mes</strong>,
+              tanto en frecuencia como en impacto en tu bienestar. 0 = Nunca · 1 = Pocas veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- CRA-6 -->
+            <div class="question">
+              <label class="q-label">
+                1. He consumido bebidas alcohólicas en el último mes.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra1" value="0" required /> 0</label>
+                <label><input type="radio" name="cra1" value="1" /> 1</label>
+                <label><input type="radio" name="cra1" value="2" /> 2</label>
+                <label><input type="radio" name="cra1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. A veces bebo para aliviar tensión o desconectar.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra2" value="0" required /> 0</label>
+                <label><input type="radio" name="cra2" value="1" /> 1</label>
+                <label><input type="radio" name="cra2" value="2" /> 2</label>
+                <label><input type="radio" name="cra2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. He bebido más de lo previsto en alguna ocasión.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra3" value="0" required /> 0</label>
+                <label><input type="radio" name="cra3" value="1" /> 1</label>
+                <label><input type="radio" name="cra3" value="2" /> 2</label>
+                <label><input type="radio" name="cra3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. El alcohol ha alterado mi sueño, digestión o energía.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra4" value="0" required /> 0</label>
+                <label><input type="radio" name="cra4" value="1" /> 1</label>
+                <label><input type="radio" name="cra4" value="2" /> 2</label>
+                <label><input type="radio" name="cra4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. El alcohol ha cambiado mi estado de ánimo de forma notable.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra5" value="0" required /> 0</label>
+                <label><input type="radio" name="cra5" value="1" /> 1</label>
+                <label><input type="radio" name="cra5" value="2" /> 2</label>
+                <label><input type="radio" name="cra5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. He pensado en reducir mi consumo de alcohol.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cra6" value="0" required /> 0</label>
+                <label><input type="radio" name="cra6" value="1" /> 1</label>
+                <label><input type="radio" name="cra6" value="2" /> 2</label>
+                <label><input type="radio" name="cra6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Preguntas adicionales sobre consumo de alcohol (referencia externa tipo AUDIT).
+            </p>
+
+            <!-- AUDIT-REF -->
+            <div class="question">
+              <label class="q-label">
+                ¿Con qué frecuencia consumes algún tipo de bebida alcohólica?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="audit1" value="0" required /> Nunca</label>
+                <label><input type="radio" name="audit1" value="1" /> 1 vez al mes o menos</label>
+                <label><input type="radio" name="audit1" value="2" /> 2–4 veces al mes</label>
+                <label><input type="radio" name="audit1" value="3" /> 2 o más veces por semana</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Cuando bebes, ¿cuántas consumiciones tomas en un día típico?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="audit2" value="0" required /> 1–2</label>
+                <label><input type="radio" name="audit2" value="1" /> 3–4</label>
+                <label><input type="radio" name="audit2" value="2" /> 5–6</label>
+                <label><input type="radio" name="audit2" value="3" /> 7 o más</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Con qué frecuencia tomas 6 o más consumiciones en una misma ocasión?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="audit3" value="0" required /> Nunca</label>
+                <label><input type="radio" name="audit3" value="1" /> Menos de 1 vez/mes</label>
+                <label><input type="radio" name="audit3" value="2" /> 1 vez/mes</label>
+                <label><input type="radio" name="audit3" value="3" /> Semanalmente o más</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🍷 <strong>Gracias por tu sinceridad.</strong> Esta parte puede ser delicada y tu honestidad
+              es muy valiosa para la investigación.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 9: CRN-6 + FTND -->
+        <section class="step" data-step="9">
+          <fieldset>
+            <legend>Nicotina</legend>
+            <div class="section-header">
+              <div class="section-title">CRN-6 · Relación con la nicotina</div>
+              <div class="section-pill">Último mes · 6 ítems</div>
+            </div>
+            <p class="help-text">
+              El CRN-6 recoge cómo es tu relación con la nicotina (cigarrillos, vapeo u otros formatos)
+              durante el <strong>último mes</strong>.
+              0 = Nunca · 1 = Pocas veces · 2 = A menudo · 3 = Casi siempre.
+            </p>
+
+            <!-- CRN-6 -->
+            <div class="question">
+              <label class="q-label">
+                1. He consumido nicotina (cigarro, vapeo u otros formatos).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn1" value="0" required /> 0</label>
+                <label><input type="radio" name="crn1" value="1" /> 1</label>
+                <label><input type="radio" name="crn1" value="2" /> 2</label>
+                <label><input type="radio" name="crn1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. He sentido necesidad de consumir nicotina poco después de despertarme.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn2" value="0" required /> 0</label>
+                <label><input type="radio" name="crn2" value="1" /> 1</label>
+                <label><input type="radio" name="crn2" value="2" /> 2</label>
+                <label><input type="radio" name="crn2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. Al pasar horas sin nicotina he notado nerviosismo o irritabilidad.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn3" value="0" required /> 0</label>
+                <label><input type="radio" name="crn3" value="1" /> 1</label>
+                <label><input type="radio" name="crn3" value="2" /> 2</label>
+                <label><input type="radio" name="crn3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. En momentos de estrés he sentido más ganas de consumir nicotina.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn4" value="0" required /> 0</label>
+                <label><input type="radio" name="crn4" value="1" /> 1</label>
+                <label><input type="radio" name="crn4" value="2" /> 2</label>
+                <label><input type="radio" name="crn4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. He intentado reducir o dejar la nicotina y me ha costado.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn5" value="0" required /> 0</label>
+                <label><input type="radio" name="crn5" value="1" /> 1</label>
+                <label><input type="radio" name="crn5" value="2" /> 2</label>
+                <label><input type="radio" name="crn5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. He sentido que mi cuerpo o mi mente “piden” nicotina.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="crn6" value="0" required /> 0</label>
+                <label><input type="radio" name="crn6" value="1" /> 1</label>
+                <label><input type="radio" name="crn6" value="2" /> 2</label>
+                <label><input type="radio" name="crn6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Preguntas adicionales sobre dependencia de nicotina (referencia externa tipo Fagerström).
+            </p>
+
+            <!-- FTND-REF -->
+            <div class="question">
+              <label class="q-label">
+                ¿Cuánto tiempo pasa desde que te despiertas hasta que consumes nicotina por primera vez?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ftnd1" value="0" required /> Más de 60 minutos</label>
+                <label><input type="radio" name="ftnd1" value="1" /> 31–60 minutos</label>
+                <label><input type="radio" name="ftnd1" value="2" /> 6–30 minutos</label>
+                <label><input type="radio" name="ftnd1" value="3" /> 5 minutos o menos</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Cuántas veces consumas nicotina al día (cigarrillos, sesiones de vapeo, etc.)?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ftnd2" value="0" required /> 0</label>
+                <label><input type="radio" name="ftnd2" value="1" /> 1–5</label>
+                <label><input type="radio" name="ftnd2" value="2" /> 6–10</label>
+                <label><input type="radio" name="ftnd2" value="3" /> 11 o más</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                ¿Te cuesta evitar consumir nicotina en lugares donde está prohibido?<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ftnd3" value="0" required /> No</label>
+                <label><input type="radio" name="ftnd3" value="1" /> Un poco</label>
+                <label><input type="radio" name="ftnd3" value="2" /> Bastante</label>
+                <label><input type="radio" name="ftnd3" value="3" /> Mucho</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🚬 <strong>Últimos bloques.</strong> Ya estás entrando en la parte de personalidad y afinidades.
+              Lo que has completado hasta ahora es oro para la validación.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 10: CPP-10 + NEO + Deseabilidad -->
+        <section class="step" data-step="10">
+          <fieldset>
+            <legend>Personalidad</legend>
+            <div class="section-header">
+              <div class="section-title">CPP-10 · Perfil de personalidad</div>
+              <div class="section-pill">En general · 10 ítems</div>
+            </div>
+            <p class="help-text">
+              El CPP-10 describe rasgos generales de tu personalidad. Responde pensando en cómo eres
+              <strong>habitualmente</strong>. 1 = Muy en desacuerdo · 5 = Muy de acuerdo.
+            </p>
+
+            <!-- CPP-10 -->
+            <div class="question">
+              <label class="q-label">
+                1. Me gusta probar ideas, actividades o formas nuevas de hacer las cosas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp1" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp1" value="2" /> 2</label>
+                <label><input type="radio" name="cpp1" value="3" /> 3</label>
+                <label><input type="radio" name="cpp1" value="4" /> 4</label>
+                <label><input type="radio" name="cpp1" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. Prefiero mantener las cosas como están antes que probar algo nuevo.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp2" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp2" value="2" /> 2</label>
+                <label><input type="radio" name="cpp2" value="3" /> 3</label>
+                <label><input type="radio" name="cpp2" value="4" /> 4</label>
+                <label><input type="radio" name="cpp2" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. Cumplo mis tareas y compromisos aunque me cuesten.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp3" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp3" value="2" /> 2</label>
+                <label><input type="radio" name="cpp3" value="3" /> 3</label>
+                <label><input type="radio" name="cpp3" value="4" /> 4</label>
+                <label><input type="radio" name="cpp3" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. Me desorganizo cuando tengo varias cosas a la vez.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp4" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp4" value="2" /> 2</label>
+                <label><input type="radio" name="cpp4" value="3" /> 3</label>
+                <label><input type="radio" name="cpp4" value="4" /> 4</label>
+                <label><input type="radio" name="cpp4" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. Estar con otras personas suele darme energía.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp5" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp5" value="2" /> 2</label>
+                <label><input type="radio" name="cpp5" value="3" /> 3</label>
+                <label><input type="radio" name="cpp5" value="4" /> 4</label>
+                <label><input type="radio" name="cpp5" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. Prefiero estar solo/a antes que en ambientes sociales activos.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp6" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp6" value="2" /> 2</label>
+                <label><input type="radio" name="cpp6" value="3" /> 3</label>
+                <label><input type="radio" name="cpp6" value="4" /> 4</label>
+                <label><input type="radio" name="cpp6" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. Suelo entender cómo se sienten los demás.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp7" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp7" value="2" /> 2</label>
+                <label><input type="radio" name="cpp7" value="3" /> 3</label>
+                <label><input type="radio" name="cpp7" value="4" /> 4</label>
+                <label><input type="radio" name="cpp7" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. Cuando algo me molesta, me cuesta mantener la calma con otras personas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp8" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp8" value="2" /> 2</label>
+                <label><input type="radio" name="cpp8" value="3" /> 3</label>
+                <label><input type="radio" name="cpp8" value="4" /> 4</label>
+                <label><input type="radio" name="cpp8" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                9. Mantengo la calma en situaciones tensas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp9" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp9" value="2" /> 2</label>
+                <label><input type="radio" name="cpp9" value="3" /> 3</label>
+                <label><input type="radio" name="cpp9" value="4" /> 4</label>
+                <label><input type="radio" name="cpp9" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                10. Me cuesta relajarme cuando algo me preocupa.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="cpp10" value="1" required /> 1</label>
+                <label><input type="radio" name="cpp10" value="2" /> 2</label>
+                <label><input type="radio" name="cpp10" value="3" /> 3</label>
+                <label><input type="radio" name="cpp10" value="4" /> 4</label>
+                <label><input type="radio" name="cpp10" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Ítems adicionales de referencia en personalidad (Big Five – tipo NEO).
+            </p>
+
+            <!-- NEO-REF -->
+            <div class="question">
+              <label class="q-label">
+                Me considero una persona emocionalmente estable.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="neo1" value="1" required /> 1</label>
+                <label><input type="radio" name="neo1" value="2" /> 2</label>
+                <label><input type="radio" name="neo1" value="3" /> 3</label>
+                <label><input type="radio" name="neo1" value="4" /> 4</label>
+                <label><input type="radio" name="neo1" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Suelo ser organizado/a y constante con mis tareas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="neo2" value="1" required /> 1</label>
+                <label><input type="radio" name="neo2" value="2" /> 2</label>
+                <label><input type="radio" name="neo2" value="3" /> 3</label>
+                <label><input type="radio" name="neo2" value="4" /> 4</label>
+                <label><input type="radio" name="neo2" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Me resulta fácil relacionarme con personas nuevas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="neo3" value="1" required /> 1</label>
+                <label><input type="radio" name="neo3" value="2" /> 2</label>
+                <label><input type="radio" name="neo3" value="3" /> 3</label>
+                <label><input type="radio" name="neo3" value="4" /> 4</label>
+                <label><input type="radio" name="neo3" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Me adapto bien a formas nuevas de pensar o hacer las cosas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="neo4" value="1" required /> 1</label>
+                <label><input type="radio" name="neo4" value="2" /> 2</label>
+                <label><input type="radio" name="neo4" value="3" /> 3</label>
+                <label><input type="radio" name="neo4" value="4" /> 4</label>
+                <label><input type="radio" name="neo4" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Procuro ser amable en mis relaciones con los demás.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="neo5" value="1" required /> 1</label>
+                <label><input type="radio" name="neo5" value="2" /> 2</label>
+                <label><input type="radio" name="neo5" value="3" /> 3</label>
+                <label><input type="radio" name="neo5" value="4" /> 4</label>
+                <label><input type="radio" name="neo5" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Por último en esta sección, algunas afirmaciones generales (deseabilidad social).
+            </p>
+
+            <!-- Deseabilidad social -->
+            <div class="question">
+              <label class="q-label">
+                Rara vez me equivoco al explicar cómo me siento.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ds1" value="1" required /> 1</label>
+                <label><input type="radio" name="ds1" value="2" /> 2</label>
+                <label><input type="radio" name="ds1" value="3" /> 3</label>
+                <label><input type="radio" name="ds1" value="4" /> 4</label>
+                <label><input type="radio" name="ds1" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Casi siempre controlo mis impulsos, incluso en situaciones tensas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ds2" value="1" required /> 1</label>
+                <label><input type="radio" name="ds2" value="2" /> 2</label>
+                <label><input type="radio" name="ds2" value="3" /> 3</label>
+                <label><input type="radio" name="ds2" value="4" /> 4</label>
+                <label><input type="radio" name="ds2" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Las personas suelen decirme que soy más equilibrado/a que la mayoría.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="ds3" value="1" required /> 1</label>
+                <label><input type="radio" name="ds3" value="2" /> 2</label>
+                <label><input type="radio" name="ds3" value="3" /> 3</label>
+                <label><input type="radio" name="ds3" value="4" /> 4</label>
+                <label><input type="radio" name="ds3" value="5" /> 5</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🧩 <strong>Lo tienes casi.</strong> Solo queda una sección sobre afinidades y actividades
+              que te recargan. Estás a punto de terminar.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- STEP 11: MAE-12 + RIASEC -->
+        <section class="step" data-step="11">
+          <fieldset>
+            <legend>Afinidades</legend>
+            <div class="section-header">
+              <div class="section-title">MAE-12 · Mapa de afinidades emocionales</div>
+              <div class="section-pill">En general · 12 ítems</div>
+            </div>
+            <p class="help-text">
+              El MAE-12 identifica qué tipos de actividades, entornos y estímulos te ayudan a sentirte mejor
+              o te “recargan”. 0 = Nada · 1 = Un poco · 2 = Bastante · 3 = Mucho.
+            </p>
+
+            <!-- MAE-12 -->
+            <div class="question">
+              <label class="q-label">
+                1. Me gusta moverme o estar en contacto con la naturaleza.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae1" value="0" required /> 0</label>
+                <label><input type="radio" name="mae1" value="1" /> 1</label>
+                <label><input type="radio" name="mae1" value="2" /> 2</label>
+                <label><input type="radio" name="mae1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                2. Disfruto de sensaciones físicas agradables (olor, tacto, sonido…).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae2" value="0" required /> 0</label>
+                <label><input type="radio" name="mae2" value="1" /> 1</label>
+                <label><input type="radio" name="mae2" value="2" /> 2</label>
+                <label><input type="radio" name="mae2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                3. Me gusta aprender cosas nuevas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae3" value="0" required /> 0</label>
+                <label><input type="radio" name="mae3" value="1" /> 1</label>
+                <label><input type="radio" name="mae3" value="2" /> 2</label>
+                <label><input type="radio" name="mae3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                4. Me satisface entender cómo funciona algo.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae4" value="0" required /> 0</label>
+                <label><input type="radio" name="mae4" value="1" /> 1</label>
+                <label><input type="radio" name="mae4" value="2" /> 2</label>
+                <label><input type="radio" name="mae4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                5. Me gusta expresarme mediante arte, música o escritura.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae5" value="0" required /> 0</label>
+                <label><input type="radio" name="mae5" value="1" /> 1</label>
+                <label><input type="radio" name="mae5" value="2" /> 2</label>
+                <label><input type="radio" name="mae5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                6. Me inspiran lugares u objetos con belleza o armonía.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae6" value="0" required /> 0</label>
+                <label><input type="radio" name="mae6" value="1" /> 1</label>
+                <label><input type="radio" name="mae6" value="2" /> 2</label>
+                <label><input type="radio" name="mae6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                7. Me nutre pasar tiempo con otras personas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae7" value="0" required /> 0</label>
+                <label><input type="radio" name="mae7" value="1" /> 1</label>
+                <label><input type="radio" name="mae7" value="2" /> 2</label>
+                <label><input type="radio" name="mae7" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                8. Me gusta compartir mis pensamientos o emociones con otros.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae8" value="0" required /> 0</label>
+                <label><input type="radio" name="mae8" value="1" /> 1</label>
+                <label><input type="radio" name="mae8" value="2" /> 2</label>
+                <label><input type="radio" name="mae8" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                9. Me motiva probar cosas nuevas y diferentes.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae9" value="0" required /> 0</label>
+                <label><input type="radio" name="mae9" value="1" /> 1</label>
+                <label><input type="radio" name="mae9" value="2" /> 2</label>
+                <label><input type="radio" name="mae9" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                10. Me gustan los retos pequeños o improvisar sobre la marcha.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae10" value="0" required /> 0</label>
+                <label><input type="radio" name="mae10" value="1" /> 1</label>
+                <label><input type="radio" name="mae10" value="2" /> 2</label>
+                <label><input type="radio" name="mae10" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                11. Valoro los momentos de calma y silencio.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae11" value="0" required /> 0</label>
+                <label><input type="radio" name="mae11" value="1" /> 1</label>
+                <label><input type="radio" name="mae11" value="2" /> 2</label>
+                <label><input type="radio" name="mae11" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                12. La introspección (pensar y sentir hacia dentro) me hace sentir bien.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="mae12" value="0" required /> 0</label>
+                <label><input type="radio" name="mae12" value="1" /> 1</label>
+                <label><input type="radio" name="mae12" value="2" /> 2</label>
+                <label><input type="radio" name="mae12" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <hr />
+
+            <p class="help-text">
+              Ítems adicionales sobre intereses generales (referencia externa tipo RIASEC).
+            </p>
+
+            <!-- RIASEC-REF -->
+            <div class="question">
+              <label class="q-label">
+                Me gustan las actividades prácticas o físicas (montar cosas, deporte, trabajo manual).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec1" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec1" value="1" /> 1</label>
+                <label><input type="radio" name="riasec1" value="2" /> 2</label>
+                <label><input type="radio" name="riasec1" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Disfruto investigando, analizando o descubriendo cómo funcionan las cosas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec2" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec2" value="1" /> 1</label>
+                <label><input type="radio" name="riasec2" value="2" /> 2</label>
+                <label><input type="radio" name="riasec2" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Me gustan las actividades creativas o expresivas (música, arte, escritura, etc.).<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec3" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec3" value="1" /> 1</label>
+                <label><input type="radio" name="riasec3" value="2" /> 2</label>
+                <label><input type="radio" name="riasec3" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Me gusta trabajar con otras personas, ayudar o acompañar.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec4" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec4" value="1" /> 1</label>
+                <label><input type="radio" name="riasec4" value="2" /> 2</label>
+                <label><input type="radio" name="riasec4" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Me motivan los retos, liderar proyectos o emprender cosas nuevas.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec5" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec5" value="1" /> 1</label>
+                <label><input type="radio" name="riasec5" value="2" /> 2</label>
+                <label><input type="radio" name="riasec5" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <label class="q-label">
+                Prefiero actividades estructuradas y ambientes ordenados.<span class="required">*</span>
+              </label>
+              <div class="options">
+                <label><input type="radio" name="riasec6" value="0" required /> 0</label>
+                <label><input type="radio" name="riasec6" value="1" /> 1</label>
+                <label><input type="radio" name="riasec6" value="2" /> 2</label>
+                <label><input type="radio" name="riasec6" value="3" /> 3</label>
+              </div>
+            </div>
+
+            <div class="reinforce">
+              🎯 <strong>Has llegado al final del cuestionario.</strong>
+              Pulsa “Enviar” en la siguiente pantalla para que tus respuestas queden registradas.
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- NAVIGATION -->
+        <div class="nav-row" id="navRow">
+          <div class="nav-buttons">
+            <button type="button" class="btn btn-secondary" id="prevBtn">
+              <span class="btn-icon">←</span>
+              Atrás
+            </button>
+            <button type="button" class="btn btn-primary" id="nextBtn">
+              Siguiente
+              <span class="btn-icon">→</span>
+            </button>
+          </div>
+          <span id="statusText" class="status-text">
+            Tus respuestas se enviarán de forma segura y anónima.
+          </span>
+        </div>
+      </form>
+
+      <!-- PANTALLA DE AGRADECIMIENTO -->
+      <div class="thankyou" id="thankyou">
+        <h2>Gracias por tu participación</h2>
+        <p>
+          Tus respuestas se han registrado correctamente. Estás contribuyendo a validar un conjunto de
+          cuestionarios sobre cuerpo, emoción y estilos de vida que pueden ayudar a mejorar herramientas
+          de bienestar.
+        </p>
+        <p>
+          Puedes cerrar esta ventana cuando quieras.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ⚠️ AQUÍ VA LA URL DE TU GOOGLE APPS SCRIPT
+    // Sustituye el valor de SCRIPT_URL por el de tu script desplegado.
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhFjVyw8O5HnVQxFp_WASfcm7BgA4X0c-TX0qw8QvYu9JRf711OYSrRAhwrQdikMHV/exec' ;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('cseForm');
+      const steps = Array.from(document.querySelectorAll('.step'));
+      const dots = Array.from(document.querySelectorAll('.steps-dot'));
+      const stepLabel = document.getElementById('stepLabel');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const statusText = document.getElementById('statusText');
+      const thankyou = document.getElementById('thankyou');
+      const helpBox = document.getElementById('helpBox');
+      const safetyRadios = document.querySelectorAll('input[name="cse_s1"]');
+      const navRow = document.getElementById('navRow');
+      const uidField = document.getElementById('uidField');
+      const safetyModal = document.getElementById('safetyModal');
+      const safetyClose = document.getElementById('safetyClose');
+
+      let currentStep = 0;
+      const lastStepIndex = steps.length - 1;
+
+      // Capturar UID desde la URL (?uid=XXXX) para test–retest, si quisieras rastrear
+      const params = new URLSearchParams(window.location.search);
+      const uidParam = params.get("uid");
+      if (uidParam && uidField) {
+        uidField.value = uidParam;
+      }
+
+      function updateStepUI() {
+        steps.forEach((step, idx) => {
+          step.classList.toggle('active', idx === currentStep);
+        });
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentStep);
+        });
+
+        stepLabel.textContent = `Paso ${currentStep + 1} de ${steps.length}`;
+
+        prevBtn.style.display = currentStep === 0 ? 'none' : 'inline-flex';
+        nextBtn.textContent = currentStep === lastStepIndex ? 'Enviar' : 'Siguiente';
+      }
+
+      function validateStep(stepIndex) {
+        const step = steps[stepIndex];
+        const requiredFields = step.querySelectorAll('[required]');
+        for (const field of requiredFields) {
+          if (field.type === 'radio') {
+            const group = step.querySelectorAll(`input[name="${field.name}"]`);
+            const anyChecked = Array.from(group).some(r => r.checked);
+            if (!anyChecked) return false;
+          } else if (!field.value) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentStep > 0) {
+          currentStep--;
+          updateStepUI();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentStep === lastStepIndex) {
+          if (!validateStep(currentStep)) {
+            alert('Por favor, completa todas las preguntas de esta sección antes de enviar.');
+            return;
+          }
+
+          const consent = form.querySelector('input[name="consent"]:checked');
+          if (!consent || consent.value !== 'si') {
+            alert('Para participar en el estudio debes aceptar el consentimiento informado.');
+            return;
+          }
+
+          submitForm();
+        } else {
+          if (!validateStep(currentStep)) {
+            alert('Por favor, completa todas las preguntas obligatorias de esta sección.');
+            return;
+          }
+          currentStep++;
+          updateStepUI();
+        }
+      });
+
+      // Mostrar / ocultar ayuda y modal según ítem seguridad
+      safetyRadios.forEach(radio => {
+        radio.addEventListener('change', () => {
+          const value = parseInt(radio.value, 10);
+          if (value >= 1) {
+            helpBox.style.display = 'block';
+            safetyModal.classList.add('active');
+          } else {
+            helpBox.style.display = 'none';
+            safetyModal.classList.remove('active');
+          }
+        });
+      });
+
+      if (safetyClose) {
+        safetyClose.addEventListener('click', () => {
+          safetyModal.classList.remove('active');
+        });
+      }
+
+      function submitForm() {
+        nextBtn.disabled = true;
+        prevBtn.disabled = true;
+        statusText.textContent = 'Enviando respuestas...';
+        statusText.classList.remove('ok', 'error');
+
+        const formData = new FormData(form);
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: formData
+        })
+          .then(async response => {
+            const text = await response.text();
+            let data;
+            try {
+              data = JSON.parse(text);
+            } catch {
+              data = { result: response.ok ? 'success' : 'error' };
+            }
+            if (data.result === 'success' && response.ok) {
+              statusText.textContent = 'Respuestas enviadas correctamente.';
+              statusText.classList.add('ok');
+              form.style.display = 'none';
+              navRow.style.display = 'none';
+              thankyou.style.display = 'block';
+            } else {
+              throw new Error('Error en el servidor');
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            statusText.textContent = 'Ha ocurrido un error al enviar. Inténtalo de nuevo más tarde.';
+            statusText.classList.add('error');
+            nextBtn.disabled = false;
+            prevBtn.disabled = false;
+          });
+      }
+
+      updateStepUI();
+    });
+  </script>
+</body>
+</html>
